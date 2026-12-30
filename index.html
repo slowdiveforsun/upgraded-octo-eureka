@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Algebra 2 Honors: Formula Detective</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-soft: rgba(56, 189, 248, 0.16);
+    --success: #22c55e;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --border: #334155;
+  }
+  body.theme-ch7 { --accent: #38bdf8; --accent-soft: rgba(56, 189, 248, 0.16); }
+  body.theme-ch8 { --accent: #10b981; --accent-soft: rgba(16, 185, 129, 0.16); }
+  body.theme-ch9 { --accent: #f59e0b; --accent-soft: rgba(245, 158, 11, 0.16); }
+
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; display: flex; justify-content: center; }
+  .app { width: 100%; max-width: 1060px; display: flex; flex-direction: column; gap: 14px; }
+
+  .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; background: var(--panel); padding: 12px 16px; border-radius: 14px; border: 1px solid var(--border); }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tab-btn { background: transparent; color: var(--muted); border: 1px solid var(--border); padding: 8px 14px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 14px; transition: 0.2s; }
+  .tab-btn.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+  .stats { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; }
+  .badge-pill { background: var(--accent-soft); color: var(--accent); padding: 4px 10px; border-radius: 999px; border: 1px solid var(--accent); }
+
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: var(--panel); padding: 10px; border-radius: 12px; border: 1px solid var(--border); }
+  .step { text-align: center; padding: 8px; border-radius: 8px; font-size: 13px; font-weight: 700; color: var(--muted); background: rgba(15,23,42,0.4); }
+  .step.active { background: var(--accent); color: #0f172a; }
+  .step.done { background: rgba(34, 197, 94, 0.2); color: var(--success); border: 1px solid var(--success); }
+
+  .workspace { display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px; }
+  @media (max-width: 820px) { .workspace { grid-template-columns: 1fr; } }
+  .card-box { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+  .case-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+  .prompt-text { font-size: 16px; line-height: 1.6; color: #f1f5f9; }
+
+  .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 3px; font-size: 0.9em; }
+  .frac > span:first-child { border-bottom: 1.5px solid currentColor; padding: 0 3px; line-height: 1.15; }
+  .frac > span:last-child { padding: 0 3px; line-height: 1.15; }
+
+  .sys-grid { display: inline-grid; grid-template-columns: repeat(7, auto); gap: 4px 6px; align-items: center; justify-items: end; background: #0f172a; padding: 12px 16px; border-radius: 10px; border-left: 3px solid var(--accent); font-family: "Courier New", monospace; font-size: 16px; margin-top: 10px; }
+  .sys-grid .op { justify-self: center; color: var(--muted); }
+
+  .syn-wrap { background: #0f172a; padding: 14px; border-radius: 10px; border: 1px solid var(--border); overflow-x: auto; }
+  .syn-banner { font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .syn-table { border-collapse: collapse; font-family: "Courier New", monospace; font-size: 16px; }
+  .syn-table td { width: 54px; height: 38px; text-align: center; padding: 2px; }
+  .syn-divisor { border-right: 2.5px solid var(--accent); border-bottom: 2.5px solid var(--accent); font-weight: 700; color: var(--accent); }
+  .syn-bar td { border-bottom: 2.5px solid #cbd5e1; }
+  .syn-plus { color: #22c55e; font-weight: 900; font-size: 18px; }
+  .syn-blocked { color: #64748b; font-size: 12px; background: rgba(100,116,139,0.15); border-radius: 6px; padding: 4px; display: inline-block; }
+  .syn-input { width: 46px; height: 32px; background: #1e293b; border: 1.5px solid var(--accent); border-radius: 6px; color: #fff; text-align: center; font-size: 15px; font-weight: 700; }
+
+  .stage-box { background: rgba(15, 23, 42, 0.65); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+  .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  @media (max-width: 560px) { .options-grid { grid-template-columns: 1fr; } }
+  .choice-btn { background: var(--panel); border: 1px solid var(--border); color: var(--text); padding: 10px 12px; border-radius: 8px; text-align: left; cursor: pointer; font-size: 14px; transition: 0.15s; }
+  .choice-btn:hover { border-color: var(--accent); }
+  .choice-btn.selected { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+
+  .feedback { padding: 10px 12px; border-radius: 8px; font-size: 14px; line-height: 1.5; margin-top: 10px; display: none; }
+  .feedback.show { display: block; }
+  .feedback.err { background: rgba(239, 68, 68, 0.15); border: 1px solid var(--danger); color: #fecaca; }
+  .feedback.ok { background: rgba(34, 197, 94, 0.15); border: 1px solid var(--success); color: #bbf7d0; }
+  .feedback.clue { background: rgba(245, 158, 11, 0.15); border: 1px solid var(--warn); color: #fde68a; }
+
+  .action-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .btn-primary { background: var(--accent); color: #0f172a; border: none; padding: 10px 18px; border-radius: 9px; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .btn-secondary { background: transparent; color: var(--warn); border: 1px solid var(--warn); padding: 9px 14px; border-radius: 9px; font-weight: 600; font-size: 13px; cursor: pointer; }
+
+  .graph-box { background: #0b1120; border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .graph-caption { font-size: 12px; color: var(--muted); margin-top: 6px; text-align: center; }
+
+  .deck-header { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); }
+  .deck-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  @media (max-width: 820px) { .deck-grid { grid-template-columns: repeat(2, 1fr); } }
+  .f-card { background: var(--panel); border: 1.5px solid var(--border); border-radius: 12px; padding: 10px 12px; cursor: pointer; transition: 0.15s; display: flex; flex-direction: column; gap: 4px; }
+  .f-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .f-card.selected { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
+  .f-card-top { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--accent); }
+  .f-card-title { font-size: 13px; font-weight: 700; color: #f8fafc; }
+  .f-card-formula { font-size: 12px; color: #cbd5e1; margin-top: 2px; }
+</style>
+</head>
+<body class="theme-ch7">
+<div class="app">
+  <div class="topbar">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchChapter('ch7')">🐉 Ch 7: Dragon Flight (Quadratics)</button>
+      <button class="tab-btn" onclick="switchChapter('ch8')">🕵️ Ch 8: Cipher HQ (Polynomials)</button>
+      <button class="tab-btn" onclick="switchChapter('ch9')">⚡ Ch 9: Olympus &amp; Brick Lab (Conics &amp; 3x3)</button>
+    </div>
+    <div class="stats">
+      <span id="caseCounter">Case 1 / 4</span>
+      <span class="badge-pill" id="scoreDisplay">Score: 0</span>
+      <span class="badge-pill" id="trophyDisplay">🏆 Loot: 0</span>
+    </div>
+  </div>
+
+  <div class="steps">
+    <div class="step active" id="step1">1. Strategy (Pick Tools)</div>
+    <div class="step" id="step2">2. Critical First Setup</div>
+    <div class="step" id="step3">3. Memory Refresh</div>
+  </div>
+
+  <div class="workspace">
+    <div class="card-box">
+      <div>
+        <div class="case-meta">
+          <span id="secTag">Sec 7-5 / 7-6</span>
+          <span id="diffTag">Flight Trajectory</span>
+        </div>
+        <div class="prompt-text" id="promptArea" style="margin-top:10px;"></div>
+        <div id="interactiveArea" class="stage-box" style="margin-top:14px;"></div>
+        <div id="feedbackBox" class="feedback"></div>
+      </div>
+      <div class="action-row">
+        <button class="btn-primary" id="mainActionBtn" onclick="handleMainAction()">Lock In Strategy (Enter)</button>
+        <button class="btn-secondary" id="clueBtn" onclick="buyClue()">Buy a Clue (-1 pt)</button>
+      </div>
+    </div>
+
+    <div class="graph-box">
+      <svg id="graphSvg" viewBox="0 0 300 240" width="100%" height="240"></svg>
+      <div class="graph-caption" id="graphCaption">Coordinate Radar</div>
+    </div>
+  </div>
+
+  <div class="deck-header">
+    <span id="deckLabel"><strong>Ch 7 Formula Arsenal</strong> — Select all tools needed to crack this problem (Shortcuts: Keys 1–8)</span>
+  </div>
+  <div class="deck-grid" id="deckGrid"></div>
+</div>
+
+<script>
+const frac = (n, d) => '<span class="frac"><span>' + n + '</span><span>' + d + '</span></span>';
+
+const DATA = {
+  ch7: {
+    theme: 'theme-ch7',
+    label: 'Ch 7 Dragon Flight Arsenal (Sec 7-1 to 7-7)',
+    cards: [
+      { id: 1, sec: '7-1', title: 'Square Root Property', formula: '(px + q)² = r ⇒ px + q = ±√r' },
+      { id: 2, sec: '7-1', title: 'Completing the Square', formula: 'Add (b / 2a)² after dividing by a' },
+{ id: 3, sec: '7-2', title: 'Quadratic Formula', formula: 'x = ' + frac('-b ± √(b² - 4ac)', '2a') },
+{ id: 4, sec: '7-3', title: 'Discriminant Test', formula: 'D = b² - 4ac (>0, =0, <0)' },
+{ id: 5, sec: '7-4', title: 'Quadratic Form (z-Sub)', formula: 'a[f(x)]² + b[f(x)] + c = 0, z = f(x)' },
+{ id: 6, sec: '7-5', title: 'Parabola Vertex Form', formula: 'y - k = a(x - h)², Vertex (h, k)' },
+{ id: 7, sec: '7-6', title: 'Axis & Extreme Value', formula: 'h = ' + frac('-b', '2a') + '; Max (a<0) / Min (a>0)' },
+{ id: 8, sec: '7-7', title: 'Vieta’s Sum & Product', formula: 'r₁ + r₂ = ' + frac('-b', 'a') + ', r₁r₂ = ' + frac('c', 'a') }
+],
+cases: [
+{
+sec: 'Sec 7-5 & 7-6',
+diff: 'Case 1 • Flight Peak',
+prompt: 'A dragon climbs along a parabolic trajectory reaching a maximum height of 12 m at x = 3 m, passing through (1, 4). Which tools build its vertex equation?',
+requiredCards: [6],
+clue: 'Maximum height gives the vertex (h, k) = (3, 12). Plug (h, k) into y - k = a(x - h)² first.',
+setupQuestion: 'Select the correct critical setup after substituting vertex (3, 12) and point (1, 4):',
+choices: [
+'4 - 12 = a(1 - 3)²  ⇒  a = -2',
+'4 + 12 = a(1 + 3)²  ⇒  a = 1',
+'1 - 3 = a(4 - 12)²  ⇒  a = -1/32',
+'y - 3 = a(x - 12)²  ⇒  a = 2'
+],
+correctChoice: 0,
+refresh: 'Memory Refresh: In vertex notation y - k = a(x - h)², signs inside both parentheses are opposite to (h, k). Since a = -2 < 0, the parabola opens downward with a maximum at (3, 12).',
+graphType: 'ch7_vertex'
+},
+{
+sec: 'Sec 7-3',
+diff: 'Case 2 • Plasma Targeting Trap',
+prompt: 'For what real values of k will the plasma-blast equation kx² + 12x + 9k = 0 produce two distinct real impact points?',
+requiredCards: [4],
+clue: 'Two distinct real roots require D = b² - 4ac > 0, and remember a quadratic requires leading coefficient k ≠ 0.',
+setupQuestion: 'Solve the discriminant inequality 144 - 36k² > 0 (Watch out for the inequality trap!):',
+choices: [
+'-2 < k < 2  (with k ≠ 0)',
+'k < 2  or  k < -2',
+'k > 2  or  k < -2',
+'k = ±2'
+],
+correctChoice: 0,
+refresh: 'Rusty Alert: Solving k² < 4 gives |k| < 2, which means -2 < k < 2 (never write k < -2, since k = -3 gives (-3)² = 9 > 4!). Also exclude k = 0 so the equation stays quadratic.',
+graphType: 'ch7_disc'
+},
+{
+sec: 'Sec 7-4',
+diff: 'Case 3 • Drag z-Substitution',
+prompt: 'Rewrite the aerodynamic drag equation 3x + 4√x - 2 = 0 in quadratic form to find its valid real root(s).',
+requiredCards: [3, 5],
+clue: 'Let z = √x so that z² = x. Remember that principal square root √x can never be negative!',
+setupQuestion: 'After substituting z = √x, what is the quadratic equation in z and its domain restriction?',
+choices: [
+'3z² + 4z - 2 = 0, with z ≥ 0',
+'3z² + 4z - 2 = 0, all real z allowed',
+'9z² + 4z - 2 = 0, with z > 0',
+'3z² - 4z - 2 = 0, with z ≤ 0'
+],
+correctChoice: 0,
+refresh: 'Memory Refresh: Letting z = √x turns 3x + 4√x - 2 = 0 into 3z² + 4z - 2 = 0. Because √x ≥ 0, reject the negative root z = (-2 - √10)/3 as extraneous.',
+graphType: 'ch7_zsub'
+},
+{
+sec: 'Sec 7-7',
+diff: 'Case 4 • Reciprocal Return Path',
+prompt: 'If r₁ and r₂ are the roots of 3x² - 7x + 5 = 0, construct a quadratic equation with integral coefficients whose roots are 1/r₁ and 1/r₂.',
+requiredCards: [8],
+clue: 'Don’t solve for complex roots! Use sum of roots (-b/a) and product of roots (c/a), or replace x with 1/x.',
+setupQuestion: 'What is the transformed quadratic equation with integral coefficients?',
+choices: [
+'5x² - 7x + 3 = 0',
+'3x² + 7x + 5 = 0',
+'5x² + 7x + 3 = 0',
+'x² - (7/5)x + 3/5 = 0'
+],
+correctChoice: 0,
+refresh: 'Quick Shortcut: Replacing x with 1/x in ax² + bx + c = 0 and multiplying by x² simply reverses the coefficients to cx² + bx + a = 0 → 5x² - 7x + 3 = 0!',
+graphType: 'ch7_vieta'
+}
+]
+},
+ch8: {
+theme: 'theme-ch8',
+label: 'Ch 8 Cipher HQ Arsenal (Sec 8-1 to 8-9)',
+cards: [
+{ id: 1, sec: '8-1', title: 'Direct & Power Variation', formula: 'y = mx or y = kxⁿ (' + frac('y₁','x₁') + ' = ' + frac('y₂','x₂') + ')' },
+{ id: 2, sec: '8-2', title: 'Inverse & Joint Variation', formula: 'xy = k  or  z = k·' + frac('xy', 'w²') },
+{ id: 3, sec: '8-3', title: 'Division Algorithm', formula: 'P(x) = Q(x)·D(x) + R(x)' },
+{ id: 4, sec: '8-4', title: 'Synthetic Division', formula: 'Drop leading coeff → Multiply → ADD' },
+{ id: 5, sec: '8-5', title: 'Remainder & Factor Thm', formula: 'P(c) = R; P(r) = 0 ⇔ (x - r) factor' },
+{ id: 6, sec: '8-6', title: 'Conjugate Root Theorem', formula: 'Real coeffs: a + bi root ⇒ a - bi root' },
+{ id: 7, sec: '8-6', title: 'Descartes’ Rule of Signs', formula: 'Sign changes in P(x) & P(-x) minus even' },
+{ id: 8, sec: '8-7/9', title: 'Rational Root & Interp.', formula: '±' + frac('h','k') + '  &  ' + frac('c','x₂-x₁') + ' = ' + frac('d','y₂-y₁') }
+],
+cases: [
+{
+sec: 'Sec 8-4',
+diff: 'Case 1 • Cipher Matrix Setup',
+prompt: 'Set up synthetic division to divide the cipher polynomial P(x) = x⁴ + 2x³ + 4x + 5 by (x + 2), and execute the first drop and vertical addition.',
+requiredCards: [4],
+clue: 'For divisor (x + 2), use c = -2. Insert a 0 placeholder for missing x², bring 1 straight down, then ADD vertically.',
+isSynthetic: true,
+refresh: 'Memory Refresh: Two classic synthetic division traps defeated: (1) Always insert 0 placeholders for missing powers (0x²); (2) Bring the first coefficient straight down, then ADD vertically (unlike polynomial long division).',
+graphType: 'ch8_poly'
+},
+{
+sec: 'Sec 8-4',
+diff: 'Case 2 • Non-Monic Divisor Trap',
+prompt: 'When using synthetic division to divide 6x³ + 7x² + x + 1 by (2x + 3), you first run synthetic division with c = -3/2, yielding bottom row 6, -2, 4 | -5. What is the final adjustment?',
+requiredCards: [4],
+clue: 'Since 2x + 3 = 2(x + 3/2), divide the quotient coefficients by 2, but NEVER divide the remainder!',
+setupQuestion: 'Select the true quotient Q(x) and remainder R after adjusting for (2x + 3):',
+choices: [
+'Quotient: 3x² - x + 2  |  Remainder: -5',
+'Quotient: 6x² - 2x + 4  |  Remainder: -5',
+'Quotient: 3x² - x + 2  |  Remainder: -5/2',
+'Quotient: 12x² - 4x + 8  |  Remainder: -5'
+],
+correctChoice: 0,
+refresh: 'Rusty Alert (Sec 8-4 Ex. 2): Dividing by (kx - c) requires dividing the resulting quotient coefficients by k (here k = 2), while leaving the remainder (-5) unchanged!',
+graphType: 'ch8_poly'
+},
+{
+sec: 'Sec 8-6',
+diff: 'Case 3 • Undercover Agent Scan',
+prompt: 'Use Descartes’ Rule of Signs to list all possible numbers of positive and negative real roots for P(x) = x⁵ + x⁴ - 3x² + 4x + 6 = 0.',
+requiredCards: [7],
+clue: 'Count sign changes in P(x) for positive roots, and in P(-x) = -x⁵ + x⁴ - 3x² - 4x + 6 for negative roots. Subtract even integers!',
+setupQuestion: 'What are the possible counts of (Positive Real, Negative Real) roots?',
+choices: [
+'Positive: 2 or 0  |  Negative: 3 or 1',
+'Positive: 2 only  |  Negative: 3 only',
+'Positive: 3 or 1  |  Negative: 2 or 0',
+'Positive: 2, 1, or 0  |  Negative: 3, 2, 1, or 0'
+],
+correctChoice: 0,
+refresh: 'Rusty Alert: P(x) has 2 sign variations (+, +, -, +, +) → 2 or 0 positive roots. P(-x) has 3 variations (-, +, -, -, +) → 3 or 1 negative roots. Always subtract an even integer because imaginary roots occur in conjugate pairs!',
+graphType: 'ch8_descartes'
+},
+{
+sec: 'Sec 8-2',
+diff: 'Case 4 • Containment Cylinder Ratio',
+prompt: 'The volume V of a containment cylinder varies jointly as height h and the square of base radius r. If h is doubled and r is halved, what happens to V?',
+requiredCards: [2],
+clue: 'Write V = k·h·r² and substitute (2h) for h and (½r) for r.',
+setupQuestion: 'Evaluate the scaling factor on V = k·h·r²:',
+choices: [
+'V is halved (multiplied by 1/2)',
+'V remains the same',
+'V is doubled',
+'V is quartered (multiplied by 1/4)'
+],
+correctChoice: 0,
+refresh: 'Memory Refresh: V_new = k(2h)(½r)² = k(2h)(¼r²) = ½(khr²). Don’t forget to square the ½ factor on radius r!',
+graphType: 'ch8_var'
+},
+{
+sec: 'Sec 8-6 & 8-9',
+diff: 'Case 5 • Conjugate & Interp.',
+prompt: 'A real polynomial has root 1 - i√2, and a sensor log shows f(-1.7) = 4.63 and f(-1.8) = 4.45. Which two tools extract the quadratic factor and estimate f(-1.76)?',
+requiredCards: [6, 8],
+clue: 'Complex roots come in conjugate pairs (1 ± i√2). For linear interpolation, set up c / 0.10 = d / (4.45 - 4.63).',
+setupQuestion: 'What is the real quadratic factor from 1 ± i√2?',
+choices: [
+'x² - 2x + 3',
+'x² + 2x + 3',
+'x² - 2x - 1',
+'x² - 3x + 2'
+],
+correctChoice: 0,
+refresh: 'Memory Refresh: [x - (1 - i√2)][x - (1 + i√2)] = (x - 1)² - (i√2)² = x² - 2x + 1 + 2 = x² - 2x + 3. Interpolation: c = 0.06, so d = -0.108 and f(-1.76) ≈ 4.52.',
+graphType: 'ch8_interp'
+}
+]
+},
+ch9: {
+theme: 'theme-ch9',
+label: 'Ch 9 Olympus & Brick Builder Arsenal (Sec 9-1 to 9-9)',
+cards: [
+{ id: 1, sec: '9-2/3', title: 'Circle & Parabola (1/4c)', formula: 'y - k = a(x - h)², where a = ' + frac('1','4c') },
+{ id: 2, sec: '9-4', title: 'Ellipse & Foci Meaning', formula: 'PF₁ + PF₂ = 2a, b² = a² - c² (a > b)' },
+{ id: 3, sec: '9-5', title: 'Hyperbola & Asymptotes', formula: 'c² = a² + b², y - k = ±' + frac('b','a') + '(x - h)' },
+{ id: 4, sec: '9-6', title: 'Negative-RHS Conic Flip', formula: 'Dividing by negative RHS flips axis!' },
+{ id: 5, sec: '9-7', title: 'Conic Inequalities', formula: 'Solid (≤/≥) vs Dashed; Test (0,0) shade' },
+{ id: 6, sec: '9-8', title: 'Quadratic Systems', formula: 'Sub linear/xy=k, or eliminate x²/y²' },
+{ id: 7, sec: '9-9', title: '3x3 → 2x2 Elimination', formula: 'Eliminate SAME variable from 2 pairs' },
+{ id: 8, sec: '9-9', title: 'Dependent 3D Planes', formula: '0 = 0 ⇒ Parameterize (x(z), y(z), z)' }
+],
+cases: [
+{
+sec: 'Sec 9-3',
+diff: 'Case 1 • Parabola Focal Distance (1/4c)',
+prompt: 'Rewrite the parabola y² - 12x - 2y + 25 = 0 in standard form x - h = a(y - k)² and find its focal distance c and focus coordinates.',
+requiredCards: [1],
+clue: 'Complete the square in y: (y - 1)² = 12(x - 2) ⇒ x - 2 = (1/12)(y - 1)². Match a = 1/12 with a = 1/(4c)!',
+setupQuestion: 'Identify focal distance c and the focus coordinates:',
+choices: [
+'c = 3  |  Focus: (5, 1)  (opens right)',
+'c = 12  |  Focus: (14, 1)  (opens right)',
+'c = 3  |  Focus: (2, 4)  (opens up)',
+'c = -3  |  Focus: (-1, 1)  (opens left)'
+],
+correctChoice: 0,
+refresh: 'Memory Refresh: In standard notation x - h = a(y - k)², a = 1/(4c). Here 1/12 = 1/(4c) ⇒ c = 3. Starting from vertex (2, 1), move 3 units right to get Focus (5, 1).',
+graphType: 'ch9_parabola'
+},
+{
+sec: 'Sec 9-4',
+diff: 'Case 2 • Ellipse Foci Meaning',
+prompt: 'An elliptical orbit around the temple has equation 4x² + y² = 64. Find its foci coordinates and the constant sum of focal radii PF₁ + PF₂.',
+requiredCards: [2],
+clue: 'Divide both sides by 64 to get x²/16 + y²/64 = 1. Larger denominator (64) is under y², so major axis is vertical!',
+setupQuestion: 'Identify the foci and focal radii sum PF₁ + PF₂:',
+choices: [
+'Foci: (0, ±4√3)  |  PF₁ + PF₂ = 16',
+'Foci: (±4√3, 0)  |  PF₁ + PF₂ = 16',
+'Foci: (0, ±√80)  |  PF₁ + PF₂ = 8',
+'Foci: (0, ±4√3)  |  PF₁ + PF₂ = 8'
+],
+correctChoice: 0,
+refresh: 'Geometric Meaning: An ellipse is the set of all points P whose sum of distances to the two foci is constant: PF₁ + PF₂ = 2a = 2(8) = 16. Since b² = a² - c², c² = 64 - 16 = 48 → c = 4√3 along the vertical y-axis.',
+graphType: 'ch9_ellipse'
+},
+{
+sec: 'Sec 9-5',
+diff: 'Case 3 • Hyperbola from Asymptotes',
+prompt: 'Find the standard equation of a hyperbola centered at (0, 0) with asymptotes y = ±(3/4)x and foci at (5, 0) and (-5, 0).',
+requiredCards: [3],
+clue: 'Foci on the x-axis mean x²/a² - y²/b² = 1, so asymptote slope is ±b/a = ±3/4. Check with c² = a² + b²!',
+setupQuestion: 'Which hyperbola equation matches these asymptotes and foci?',
+choices: [
+frac('x²','16') + ' - ' + frac('y²','9') + ' = 1',
+frac('x²','9') + ' - ' + frac('y²','16') + ' = 1',
+frac('y²','16') + ' - ' + frac('x²','9') + ' = 1',
+frac('x²','25') + ' - ' + frac('y²','9') + ' = 1'
+],
+correctChoice: 0,
+refresh: 'Memory Refresh: Because foci (±5, 0) lie on the x-axis, the x²-term is positive and asymptotes are y = ±(b/a)x. With b = 3 and a = 4, c² = 16 + 9 = 25 → c = 5 matches!',
+graphType: 'ch9_hyperbola'
+},
+{
+sec: 'Sec 9-6',
+diff: 'Case 4 • Negative-RHS Conic Flip Trap',
+prompt: 'Completing the square on x² - 4y² - 2x - 16y - 11 = 0 gives (x - 1)² - 4(y + 2)² = -4. After dividing by -4, which direction does the transverse axis point?',
+requiredCards: [4],
+clue: 'Dividing by -4 turns (x - 1)² positive into negative, and -4(y + 2)² negative into positive!',
+setupQuestion: 'Select the true standard form and transverse axis orientation:',
+choices: [
+frac('(y + 2)²','1') + ' - ' + frac('(x - 1)²','4') + ' = 1  (Vertical Axis)',
+frac('(x - 1)²','4') + ' - ' + frac('(y + 2)²','1') + ' = 1  (Horizontal Axis)',
+frac('(x - 1)²','4') + ' + ' + frac('(y + 2)²','1') + ' = 1  (Ellipse)',
+frac('(y + 2)²','4') + ' - ' + frac('(x - 1)²','1') + ' = 1  (Vertical Axis)'
+],
+correctChoice: 0,
+refresh: 'Rusty Alert (Sec 9-6 Ex. 3): Don’t judge orientation before making the right-hand side +1! Dividing by -4 flips the signs so the (y + 2)² term becomes positive → Vertical transverse axis.',
+graphType: 'ch9_hyperbola_v'
+},
+{
+sec: 'Sec 9-7',
+diff: 'Case 5 • Conic Inequality Shading',
+prompt: 'To graph the shield boundary inequality x² + 4y² < 16, how should you draw the boundary curve and shade the solution region?',
+requiredCards: [5],
+clue: 'Strict inequality (<) uses a dashed boundary. Plug test point (0, 0) into 0² + 4(0)² < 16 to check if the interior is shaded.',
+setupQuestion: 'Select the accurate boundary style and shaded region:',
+choices: [
+'Dashed ellipse boundary, shaded INSIDE (contains origin)',
+'Solid ellipse boundary, shaded INSIDE',
+'Dashed ellipse boundary, shaded OUTSIDE',
+'Solid ellipse boundary, shaded OUTSIDE'
+],
+correctChoice: 0,
+refresh: 'Graphing Rule: Strict inequalities (< or >) always use a dashed curve. Testing (0, 0) gives 0 < 16 (True), so shade inside the ellipse.',
+graphType: 'ch9_ineq'
+},
+{
+sec: 'Sec 9-9',
+diff: 'Case 6 • 3x3 → 2x2 Brick Reduction',
+prompt: 'To solve this 3-variable linear system, eliminate x from two pairs of equations to derive a new 2-variable system in y and z:<br><br>(1) x + y - 2z = 7<br>(2) -x + 4y + 3z = 2<br>(3) 2x - 3y + 2z = -2',
+requiredCards: [7],
+clue: 'Add Eq(1) + Eq(2) to eliminate x first. Then compute -2·Eq(1) + Eq(3) to eliminate x again!',
+setupQuestion: 'Which new 2-variable system in y and z results from eliminating x twice?',
+choices: [
+'5y + z = 9   and   -5y + 6z = -16',
+'5y + z = 9   and   -y - 2z = 12',
+'3y + z = 9   and   -5y + 6z = -16',
+'5y + 5z = 9  and   -5y + 6z = -16'
+],
+correctChoice: 0,
+refresh: '3-Var Strategy: Always eliminate the exact same variable twice! Eq(1)+Eq(2) gives 5y + z = 9; -2·Eq(1)+Eq(3) gives -5y + 6z = -16. Adding those immediately gives 7z = -7 ⇒ z = -1.',
+graphType: 'ch9_3d'
+},
+{
+sec: 'Sec 9-9',
+diff: 'Case 7 • Dependent 3-Plane Intersection',
+prompt: 'Reducing a 3-variable system yields the triangular system below. Express the infinite solution set as an ordered triple in terms of z:<br><br>x - 2y - z = -1<br>3y + 3z = 3<br>0 = 0',
+requiredCards: [8],
+clue: 'Solve 3y + 3z = 3 for y in terms of z (y = 1 - z), then substitute into x - 2y - z = -1 to find x in terms of z.',
+setupQuestion: 'What is the general ordered triple (x, y, z) in terms of z?',
+choices: [
+'(1 - z,  1 - z,  z)',
+'(1 + z,  1 - z,  z)',
+'(3z - 1,  1 - z,  z)',
+'No solution (Inconsistent)'
+],
+correctChoice: 0,
+refresh: 'Memory Refresh: 0 = 0 means the three planes intersect along a common line (Dependent system). From 3y + 3z = 3 ⇒ y = 1 - z. Subbing into Eq(1): x - 2(1 - z) - z = -1 ⇒ x + z - 2 = -1 ⇒ x = 1 - z.',
+graphType: 'ch9_3d'
+}
+]
+}
+};
+let currentCh = 'ch7';
+let caseIdx = 0;
+let stage = 1;
+let selectedCards = new Set();
+let selectedChoice = null;
+let score = 0;
+let loot = 0;
+let usedClue = false;
+function switchChapter(ch) {
+currentCh = ch;
+caseIdx = 0;
+document.body.className = DATA[ch].theme;
+document.querySelectorAll('.tab-btn').forEach((b, i) => {
+b.classList.toggle('active', ['ch7','ch8','ch9'][i] === ch);
+});
+loadCase();
+}
+function loadCase() {
+stage = 1;
+selectedCards.clear();
+selectedChoice = null;
+usedClue = false;
+const chData = DATA[currentCh];
+const c = chData.cases[caseIdx];
+if (c.choices) {
+c.order = c.choices.map((_, i) => i);
+for (let i = c.order.length - 1; i > 0; i--) {
+const j = Math.floor(Math.random() * (i + 1));
+[c.order[i], c.order[j]] = [c.order[j], c.order[i]];
+}
+}
+document.getElementById('caseCounter').textContent = 'Case ' + (caseIdx + 1) + ' / ' + chData.cases.length;
+document.getElementById('secTag').textContent = c.sec;
+document.getElementById('diffTag').textContent = c.diff;
+document.getElementById('promptArea').innerHTML = c.prompt;
+document.getElementById('deckLabel').innerHTML = '' + chData.label + ' — Select tools (Keys 1–8)';
+updateSteps();
+hideFeedback();
+renderInteractive();
+renderDeck();
+drawGraph(c.graphType, false);
+document.getElementById('mainActionBtn').textContent = 'Lock In Strategy (Enter)';
+document.getElementById('clueBtn').style.display = 'inline-block';
+}
+function updateSteps() {
+for (let i = 1; i <= 3; i++) {
+const el = document.getElementById('step' + i);
+el.className = 'step' + (i === stage ? ' active' : (i < stage ? ' done' : ''));
+}
+}
+function renderDeck() {
+const grid = document.getElementById('deckGrid');
+grid.innerHTML = '';
+DATA[currentCh].cards.forEach(card => {
+const div = document.createElement('div');
+div.className = 'f-card' + (selectedCards.has(card.id) ? ' selected' : '');
+div.onclick = () => toggleCard(card.id);
+div.innerHTML = '<div class="f-card-top"><span>#' + card.id + '</span><span>Sec ' + card.sec + '</span></div>' +
+'<div class="f-card-title">' + card.title + '</div>' +
+'<div class="f-card-formula">' + card.formula + '</div>';
+grid.appendChild(div);
+});
+}
+function toggleCard(id) {
+if (stage !== 1) return;
+if (selectedCards.has(id)) selectedCards.delete(id);
+else selectedCards.add(id);
+renderDeck();
+}
+function renderInteractive() {
+const box = document.getElementById('interactiveArea');
+const c = DATA[currentCh].cases[caseIdx];
+if (stage === 1) {
+box.innerHTML = 'Step 1: Click the formula card(s) below needed to solve this problem (at least 1 tool), then click Lock In Strategy.';
+return;
+}
+if (stage === 2) {
+if (c.isSynthetic) {
+const inp = id => '<input class="syn-input" id="' + id + '" inputmode="numeric" autocomplete="off">';
+box.innerHTML =
+'<div class="syn-wrap"><div class="syn-banner"><span>DROP → MULTIPLY → ADD VERTICALLY</span><span>Fill the 4 boxes</span></div>' +
+'<table class="syn-table">' +
+'<tr><td class="syn-divisor">' + inp('synC') + '</td><td>1</td><td>2</td><td>' + inp('synZero') + '</td><td>4</td><td>5</td></tr>' +
+'<tr class="syn-bar"><td class="syn-plus">+</td><td><span class="syn-blocked">✕ Drop</span></td><td>-2</td><td></td><td></td><td></td></tr>' +
+'<tr><td></td><td>' + inp('synDrop') + '</td><td>' + inp('synAdd') + '</td><td>…</td><td>…</td><td>…</td></tr>' +
+'</table></div>';
+} else {
+let html = '<div><strong>' + c.setupQuestion + '</strong></div><div class="options-grid">';
+c.order.forEach(idx => {
+html += '<button class="choice-btn' + (selectedChoice === idx ? ' selected' : '') + '" onclick="pickChoice(' + idx + ')">' + c.choices[idx] + '</button>';
+});
+html += '</div>';
+box.innerHTML = html;
+}
+return;
+}
+if (stage === 3) {
+box.innerHTML = '' + c.refresh + '';
+}
+}
+function pickChoice(idx) {
+if (stage !== 2) return;
+selectedChoice = idx;
+renderInteractive();
+}
+function handleMainAction() {
+const c = DATA[currentCh].cases[caseIdx];
+if (stage === 1) {
+if (selectedCards.size === 0) {
+showFeedback('err', 'Select at least 1 formula card from the deck below first!');
+return;
+}
+const req = new Set(c.requiredCards);
+const exact = req.size === selectedCards.size && [...req].every(x => selectedCards.has(x));
+if (!exact) {
+showFeedback('err', 'Not quite! Re-read the problem clues (' + c.sec + ') and check if you missed a tool or picked an extra one.');
+return;
+}
+stage = 2;
+updateSteps();
+showFeedback('ok', 'Strategy locked in! Now execute the critical first step.');
+renderInteractive();
+document.getElementById('mainActionBtn').textContent = 'Verify Setup (Enter)';
+return;
+}
+if (stage === 2) {
+if (c.isSynthetic) {
+const valC = document.getElementById('synC').value.trim();
+const valZ = document.getElementById('synZero').value.trim();
+const valD = document.getElementById('synDrop').value.trim();
+const valA = document.getElementById('synAdd').value.trim();
+if (valC !== '-2') {
+showFeedback('err', 'Divisor sign trap! Dividing by (x + 2) means c = -2 in the L-bracket.');
+return;
+}
+if (valZ !== '0') {
+showFeedback('err', 'Missing term trap! x² is missing in x⁴ + 2x³ + 4x + 5, so insert a 0 placeholder.');
+return;
+}
+if (valD === '-2') {
+showFeedback('err', 'Hold on! Don’t multiply by -2 yet—bring the leading coefficient 1 straight down first!');
+return;
+}
+if (valD !== '1') {
+showFeedback('err', 'Bring the leading coefficient (1) straight down into the bottom row.');
+return;
+}
+if (valA === '4') {
+showFeedback('err', 'Careful—you subtracted! Unlike polynomial long division, synthetic division ADDS vertically: 2 + (-2) = 0.');
+return;
+}
+if (valA !== '0') {
+showFeedback('err', 'Add the second column vertically: 2 + (-2) = 0.');
+return;
+}
+} else {
+if (selectedChoice === null) {
+showFeedback('err', 'Pick an option before verifying!');
+return;
+}
+if (selectedChoice !== c.correctChoice) {
+showFeedback('err', 'Check your signs or parameter relationship and try again!');
+return;
+}
+}
+stage = 3;
+updateSteps();
+score += usedClue ? 1 : 2;
+if (!usedClue) loot += 1;
+document.getElementById('scoreDisplay').textContent = 'Score: ' + score;
+document.getElementById('trophyDisplay').textContent = '🏆 Loot: ' + loot;
+showFeedback('ok', usedClue ? 'Case cracked! (+1 pt)' : 'Flawless solve! No clues needed (+2 pts & +1 Loot)');
+renderInteractive();
+drawGraph(c.graphType, true);
+document.getElementById('mainActionBtn').textContent = 'Next Case → (Enter)';
+document.getElementById('clueBtn').style.display = 'none';
+return;
+}
+if (stage === 3) {
+caseIdx = (caseIdx + 1) % DATA[currentCh].cases.length;
+loadCase();
+}
+}
+function buyClue() {
+const c = DATA[currentCh].cases[caseIdx];
+if (!usedClue) {
+usedClue = true;
+score = Math.max(0, score - 1);
+document.getElementById('scoreDisplay').textContent = 'Score: ' + score;
+}
+showFeedback('clue', 'Intel Clue: ' + c.clue);
+}
+function showFeedback(type, msg) {
+const fb = document.getElementById('feedbackBox');
+fb.className = 'feedback show ' + type;
+fb.innerHTML = msg;
+}
+function hideFeedback() {
+document.getElementById('feedbackBox').className = 'feedback';
+}
+function drawGraph(type, solved) {
+const svg = document.getElementById('graphSvg');
+const cap = document.getElementById('graphCaption');
+let X, Y, out = '';
+const line = (x1, y1, x2, y2, col, extra) => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + col + '" ' + (extra || '') + '/>';
+const label = (x, y, t) => '<text x="' + x + '" y="' + y + '" fill="#f8fafc" font-size="11">' + t + '</text>';
+const window_ = (x0, x1, y0, y1) => {
+X = x => 10 + (x - x0) / (x1 - x0) * 280;
+Y = y => 230 - (y - y0) / (y1 - y0) * 220;
+out += line(10, Y(0), 290, Y(0), '#475569') + line(X(0), 10, X(0), 230, '#475569');
+};
+const path = (pts, extra) => {
+out += '<path d="' + pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join(' ') + '" style="stroke:var(--accent)" stroke-width="2.5" fill="none" ' + (extra || '') + '/>';
+};
+const range = (a, b) => Array.from({ length: 121 }, (_, i) => a + (b - a) * i / 120);
+const fn = (f, a, b) => path(range(a, b).map(x => [x, f(x)]));
+const dot = (x, y, t, dx, dy) => { out += '<circle cx="' + X(x) + '" cy="' + Y(y) + '" r="4" fill="#f8fafc"/>' + label(X(x) + (dx || 6), Y(y) + (dy || -6), t); };
+const ellipse = (a, b, extra) => path(range(0, 2 * Math.PI).map(t => [a * Math.cos(t), b * Math.sin(t)]), extra);
+if (type === 'ch7_vertex') {
+cap.textContent = solved ? 'Vertex (3, 12): y - 12 = -2(x - 3)²' : 'Flight Path: peak at (3, 12), passing through (1, 4)';
+window_(-1, 7, -3, 15);
+fn(x => 12 - 2 * (x - 3) ** 2, 0.4, 5.6);
+dot(3, 12, '(3, 12)'); dot(1, 4, '(1, 4)');
+} else if (type === 'ch7_disc') {
+cap.textContent = solved ? 'k = 1 shown: D > 0, two distinct real roots' : 'Discriminant scan';
+window_(-13, 2, -30, 30);
+if (solved) fn(x => x * x + 12 * x + 9, -13, 1);
+} else if (type === 'ch7_zsub') {
+cap.textContent = solved ? 'y = 3z² + 4z - 2: keep only the root with z ≥ 0' : 'Substitution radar';
+window_(-3, 2, -5, 8);
+if (solved) { fn(z => 3 * z * z + 4 * z - 2, -3, 1.3); dot((-2 + Math.sqrt(10)) / 3, 0, 'valid z'); }
+} else if (type === 'ch7_vieta') {
+cap.textContent = 'y = 3x² - 7x + 5: no x-intercepts (complex roots)';
+window_(-1, 4, -2, 10);
+fn(x => 3 * x * x - 7 * x + 5, -0.4, 2.8);
+} else if (type.startsWith('ch8')) {
+cap.textContent = 'Polynomial radar (decorative sketch)';
+window_(-3, 3, -5, 5);
+fn(x => 0.5 * x * (x - 2) * (x + 2), -2.8, 2.8);
+} else if (type === 'ch9_parabola') {
+cap.textContent = solved ? 'V(2, 1), Focus (5, 1), Directrix x = -1' : 'y² - 12x - 2y + 25 = 0';
+window_(-4, 12, -10, 12);
+path(range(-9, 11).map(y => [2 + (y - 1) ** 2 / 12, y]));
+if (solved) { dot(2, 1, 'V(2, 1)', -20, 16); dot(5, 1, 'F(5, 1)'); out += line(X(-1), 10, X(-1), 230, '#f59e0b', 'stroke-dasharray="5 4"'); }
+} else if (type === 'ch9_ellipse') {
+cap.textContent = solved ? 'Foci (0, ±4√3), PF₁ + PF₂ = 16' : '4x² + y² = 64';
+window_(-12, 12, -9.5, 9.5);
+ellipse(4, 8);
+if (solved) { dot(0, 4 * Math.sqrt(3), 'F₁'); dot(0, -4 * Math.sqrt(3), 'F₂', 6, 14); }
+} else if (type === 'ch9_hyperbola') {
+cap.textContent = 'Asymptotes y = ±(3/4)x, foci (±5, 0)';
+window_(-10, 10, -8, 8);
+[-1, 1].forEach(m => out += line(X(-10), Y(-7.5 * m), X(10), Y(7.5 * m), '#94a3b8', 'stroke-dasharray="5 4"'));
+dot(5, 0, 'F', -3, -8); dot(-5, 0, 'F', -3, -8);
+if (solved) [-1, 1].forEach(s => path(range(-1.4, 1.4).map(t => [s * 4 * Math.cosh(t), 3 * Math.sinh(t)])));
+} else if (type === 'ch9_hyperbola_v') {
+cap.textContent = solved ? 'Vertical axis: (y + 2)²/1 - (x - 1)²/4 = 1' : 'Which way does it open?';
+window_(-7, 9, -8, 4);
+dot(1, -2, 'C(1, -2)');
+if (solved) [-1, 1].forEach(s => path(range(-1.8, 1.8).map(t => [1 + 2 * Math.sinh(t), -2 + s * Math.cosh(t)])));
+} else if (type === 'ch9_ineq') {
+cap.textContent = solved ? 'Dashed boundary, interior shaded' : 'Shield boundary radar';
+window_(-6, 6, -4.5, 4.5);
+if (solved) { ellipse(4, 2, 'stroke-dasharray="7 5" style="stroke:var(--accent);fill:var(--accent-soft)"'); dot(0, 0, '(0, 0) true'); }
+} else if (type === 'ch9_3d') {
+cap.textContent = '3D coordinate space (x, y, z), decorative sketch';
+out += line(130, 140, 130, 20, '#94a3b8') + line(130, 140, 270, 160, '#94a3b8') + line(130, 140, 40, 215, '#94a3b8') +
+label(136, 28, 'z') + label(274, 164, 'y') + label(30, 228, 'x') +
+'<polygon points="70,80 200,60 230,150 100,175" style="fill:var(--accent-soft);stroke:var(--accent)"/>' +
+'<polygon points="90,45 180,110 175,205 85,140" fill="rgba(56,189,248,0.15)" stroke="#38bdf8"/>';
+}
+svg.innerHTML = out;
+}
+document.addEventListener('keydown', e => {
+if (e.target.tagName === 'INPUT') {
+if (e.key === 'Enter') handleMainAction();
+return;
+}
+if (e.key >= '1' && e.key <= '8') toggleCard(parseInt(e.key, 10));
+if (e.key === 'Enter') { e.preventDefault(); handleMainAction(); }
+});
+switchChapter('ch7');
+</script>
+</body>
+</html>
